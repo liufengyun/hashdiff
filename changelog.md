@@ -1,5 +1,12 @@
 # Change Log
 
+## v2.0.0 2026-12-09
+
+This release changes the diff output for arrays, so code that matches on `+` and `-` entries for array items may need updating.
+
+* **Breaking:** When an array item is removed and another is added at the same index, report a single change (`["~", "a[1]", old, new]`) instead of a removal and an addition. This applies to array diffs with LCS (the default); `use_lcs: false` is unchanged [#112](https://github.com/liufengyun/hashdiff/pull/112) ([@krzysiek1507](https://github.com/krzysiek1507))
+* Configure Dependabot to update GitHub Actions [#114](https://github.com/liufengyun/hashdiff/pull/114) ([@olleolleolle](https://github.com/olleolleolle))
+
 ## v1.3.0 2026-11-22
 
 * Find LCS pairs with Myers' algorithm instead of an n × m table, making diffs of large, mostly similar arrays much faster and lighter on memory; diff output is unchanged [#105](https://github.com/liufengyun/hashdiff/pull/105) ([@oboxodo](https://github.com/oboxodo))
