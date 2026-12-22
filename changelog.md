@@ -1,5 +1,9 @@
 # Change Log
 
+## Unreleased
+
+* Pair unmatched array items positionally within each LCS section, reporting replacements instead of add/remove pairs where possible.
+
 ## v2.0.0 2026-12-09
 
 This release changes the diff output for arrays, so code that matches on `+` and `-` entries for array items may need updating.

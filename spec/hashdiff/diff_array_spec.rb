@@ -69,4 +69,24 @@ describe Hashdiff do
 
     diff.should == [['+', '[1]', 'x']]
   end
+
+  it 'pairs unmatched items as replacements within an LCS section' do
+    diff = described_class.diff(%w[a b c d], %w[a x y d])
+
+    diff.should == [['~', '[1]', 'b', 'x'], ['~', '[2]', 'c', 'y']]
+  end
+
+  it 'pairs the start of an unequal unmatched section and removes its leftover items' do
+    a = %w[a b c d]
+    b = %w[a x d]
+    diff = described_class.diff(a, b)
+
+    diff.should == [['-', '[2]', 'c'], ['~', '[1]', 'b', 'x']]
+  end
+
+  it 'pairs items in each section independently around common items' do
+    diff = described_class.diff(%w[a b c d e], %w[a x c y])
+
+    diff.should == [['~', '[1]', 'b', 'x'], ['-', '[4]', 'e'], ['~', '[3]', 'd', 'y']]
+  end
 end

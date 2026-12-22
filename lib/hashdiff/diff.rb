@@ -132,6 +132,8 @@ module Hashdiff
     change_set = []
 
     if arraya.empty?
+      yield [], [[0, [], arrayb]] if block_given? && !arrayb.empty?
+
       arrayb.each_index do |index|
         change_set << ['+', index, arrayb[index]]
       end
@@ -140,6 +142,8 @@ module Hashdiff
     end
 
     if arrayb.empty?
+      yield [], [[0, arraya, []]] if block_given? && !arraya.empty?
+
       arraya.each_index do |index|
         i = arraya.size - index - 1
         change_set << ['-', i, arraya[i]]
@@ -157,7 +161,8 @@ module Hashdiff
     links = lcs(arraya, arrayb, opts)
 
     # yield common
-    yield links if block_given?
+    common_links = links.dup
+    sections = []
 
     # padding the end
     links << [arraya.size, arrayb.size]
@@ -166,6 +171,10 @@ module Hashdiff
     last_y = -1
     links.each do |pair|
       x, y = pair
+
+      section_a = arraya[(last_x + 1)...x]
+      section_b = arrayb[(last_y + 1)...y]
+      sections << [last_y + 1, section_a, section_b] unless section_a.empty? && section_b.empty?
 
       # remove from a, beginning from the end
       (x > last_x + 1) && (x - last_x - 2).downto(0).each do |i|
@@ -181,6 +190,8 @@ module Hashdiff
       last_x = x
       last_y = y
     end
+
+    yield common_links, sections if block_given?
 
     change_set
   end
