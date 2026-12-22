@@ -8,7 +8,9 @@ module Hashdiff
       def call(obj1, obj2, opts = {})
         result = []
 
-        changeset = Hashdiff.diff_array_lcs(obj1, obj2, opts) do |lcs|
+        sections = []
+        Hashdiff.diff_array_lcs(obj1, obj2, opts) do |lcs, unmatched_sections|
+          sections = unmatched_sections
           # use a's index for similarity
           lcs.each do |pair|
             prefix = Hashdiff.prefix_append_array_index(opts[:prefix], pair[0], opts)
@@ -17,49 +19,25 @@ module Hashdiff
           end
         end
 
-        changeset.each do |change|
-          next if change[0] != '-' && change[0] != '+'
+        sections.each do |start_index, old_items, new_items|
+          paired_count = [old_items.size, new_items.size].min
+          old_items.size.downto(paired_count + 1) do |offset|
+            change_key = Hashdiff.prefix_append_array_index(opts[:prefix], start_index + offset - 1, opts)
+            result << ['-', change_key, old_items[offset - 1]]
+          end
 
-          change_key = Hashdiff.prefix_append_array_index(opts[:prefix], change[1], opts)
+          paired_count.times do |offset|
+            change_key = Hashdiff.prefix_append_array_index(opts[:prefix], start_index + offset, opts)
+            result << ['~', change_key, old_items[offset], new_items[offset]]
+          end
 
-          result << [change[0], change_key, change[2]]
-        end
-
-        combine_replacements(result)
-      end
-
-      private
-
-      # LCS identifies items that remain in the array. A removal and an
-      # addition at the same index therefore represent a replacement.
-      def combine_replacements(changes)
-        additions = {}
-        changes.each_with_index do |change, index|
-          additions[change[1]] = index if change[0] == '+'
-        end
-
-        replacements = {}
-        changes.each_with_index do |change, index|
-          replacements[index] = additions[change[1]] if change[0] == '-' && additions.key?(change[1])
-        end
-
-        replaced_additions = replacements.each_value.each_with_object({}) do |index, additions_to_skip|
-          additions_to_skip[index] = true
-        end
-
-        combined = []
-        changes.each_with_index do |change, index|
-          if (replacement_index = replacements[index])
-            replacement = changes[replacement_index]
-            combined << ['~', change[1], change[2], replacement[2]]
-          elsif replaced_additions.key?(index)
-            next
-          else
-            combined << change
+          paired_count.upto(new_items.size - 1) do |offset|
+            change_key = Hashdiff.prefix_append_array_index(opts[:prefix], start_index + offset, opts)
+            result << ['+', change_key, new_items[offset]]
           end
         end
 
-        combined
+        result
       end
     end
   end

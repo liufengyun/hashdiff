@@ -195,6 +195,24 @@ describe Hashdiff do
     described_class.unpatch!(b, diff).should == a
   end
 
+  it 'round-trips an LCS array diff with a replacement and a removal' do
+    a = %w[a b c]
+    b = %w[c d]
+    diff = described_class.diff(a, b)
+
+    expect(described_class.patch!(a.dup, diff)).to eq(b)
+    described_class.unpatch!(b.dup, diff).should == a
+  end
+
+  it 'round-trips an LCS array diff with multiple removals at the same path' do
+    a = %w[a b c d]
+    b = %w[c e]
+    diff = described_class.diff(a, b)
+
+    expect(described_class.patch!(a.dup, diff)).to eq(b)
+    described_class.unpatch!(b.dup, diff).should == a
+  end
+
   it 'is able to patch a use_lcs: false diff that shortens an array holding nils' do
     a = { 'a' => [nil, 'a', nil, 'a', nil] }
     b = { 'a' => %w[a a a] }

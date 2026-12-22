@@ -466,7 +466,7 @@ describe Hashdiff do
 
     it 'is able to diff an array with a shorter one that has nothing in common' do
       diff = described_class.diff(%w[a a a], %w[b b])
-      diff.should == [['-', '[2]', 'a'], ['~', '[1]', 'a', 'b'], ['~', '[0]', 'a', 'b']]
+      diff.should == [['-', '[2]', 'a'], ['~', '[0]', 'a', 'b'], ['~', '[1]', 'a', 'b']]
     end
 
     it 'is able to diff arrays that have more than one longest common subsequence' do
