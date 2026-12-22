@@ -1,8 +1,8 @@
 # Change Log
 
-## Unreleased
+## v2.0.1 2026-12-22
 
-* Pair unmatched array items positionally within each LCS section, reporting replacements instead of add/remove pairs where possible.
+* Fix pairing of array replacements within each LCS section so that `patch!` and `unpatch!` correctly replay diffs with replacements and removals [#118](https://github.com/liufengyun/hashdiff/pull/118) ([@krzysiek1507](https://github.com/krzysiek1507))
 
 ## v2.0.0 2026-12-09
 
