@@ -52,7 +52,7 @@ module Hashdiff
 
             k1 = opts[:indifferent] ? obj1_lookup[k] : k
             k2 = opts[:indifferent] ? obj2_lookup[k] : k
-            result.concat(Hashdiff.diff(obj1[k1], obj2[k2], opts.merge(prefix: prefix)))
+            result.concat(Hashdiff.diff_internal(obj1[k1], obj2[k2], opts.merge(prefix: prefix)))
           when :added
             # added properties
             change_key = Hashdiff.prefix_append_key(opts[:prefix], k, opts)

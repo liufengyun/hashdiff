@@ -15,7 +15,7 @@ module Hashdiff
           lcs.each do |pair|
             prefix = Hashdiff.prefix_append_array_index(opts[:prefix], pair[0], opts)
 
-            result.concat(Hashdiff.diff(obj1[pair[0]], obj2[pair[1]], opts.merge(prefix: prefix)))
+            result.concat(Hashdiff.diff_internal(obj1[pair[0]], obj2[pair[1]], opts.merge(prefix: prefix)))
           end
         end
 
