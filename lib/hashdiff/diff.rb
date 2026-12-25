@@ -49,6 +49,23 @@ module Hashdiff
     count < count3 ? diffs : diffs3
   end
 
+  # @private
+  #
+  # the default options of diff, copied for each call
+  DEFAULT_OPTIONS = {
+    prefix: '',
+    similarity: 0.8,
+    delimiter: '.',
+    strict: true,
+    ignore_keys: [].freeze,
+    indifferent: false,
+    strip: false,
+    numeric_tolerance: 0,
+    array_path: false,
+    use_lcs: true,
+    preserve_key_order: false
+  }.freeze
+
   # Compute the diff of two hashes or arrays
   #
   # @param [Array, Hash] obj1
@@ -80,19 +97,7 @@ module Hashdiff
   #
   # @since 0.0.1
   def self.diff(obj1, obj2, options = {}, &block)
-    opts = {
-      prefix: '',
-      similarity: 0.8,
-      delimiter: '.',
-      strict: true,
-      ignore_keys: [],
-      indifferent: false,
-      strip: false,
-      numeric_tolerance: 0,
-      array_path: false,
-      use_lcs: true,
-      preserve_key_order: false
-    }.merge!(options)
+    opts = DEFAULT_OPTIONS.merge(options)
 
     opts[:prefix] = [] if opts[:array_path] && opts[:prefix] == ''
 
@@ -100,6 +105,13 @@ module Hashdiff
 
     opts[:comparison] = block if block_given?
 
+    diff_internal(obj1, obj2, opts)
+  end
+
+  # @private
+  #
+  # diff two objects with options already normalized by diff
+  def self.diff_internal(obj1, obj2, opts)
     if opts[:comparison]
       # prefer to compare with provided block
       result = custom_compare(opts[:comparison], opts[:prefix], obj1, obj2)
